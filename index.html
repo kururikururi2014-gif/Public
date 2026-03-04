@@ -1,29 +1,282 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>箱庭錬金</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>箱庭錬金（ミニ）</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; margin:16px; max-width:900px;}
+    h1{margin:0 0 8px;}
+    .row{display:flex; gap:12px; flex-wrap:wrap;}
+    .card{border:1px solid #ddd; border-radius:12px; padding:12px; min-width:260px; flex:1;}
+    button, select{padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#fff;}
+    button{cursor:pointer;}
+    button:disabled{opacity:.5; cursor:not-allowed;}
+    .muted{color:#666; font-size:14px;}
+    ul{margin:8px 0 0 18px;}
+    .log{white-space:pre-wrap; background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px; max-height:220px; overflow:auto;}
+    .pill{display:inline-block; padding:2px 8px; border:1px solid #ddd; border-radius:999px; margin:2px 6px 2px 0; font-size:13px;}
+  </style>
 </head>
-
 <body>
+  <h1>箱庭錬金（ミニ）</h1>
+  <div class="muted">探索 → 素材GET → 錬金 → 箱庭に設置。自動保存（このブラウザ内）。</div>
 
-<h1>箱庭錬金ゲーム</h1>
+  <div class="row" style="margin-top:12px;">
+    <section class="card">
+      <h2>探索</h2>
+      <div class="muted">場所を選んで素材を拾います。</div>
+      <div style="margin-top:10px;">
+        <select id="place">
+          <option value="forest">森</option>
+          <option value="lake">湖</option>
+          <option value="ruins">遺跡</option>
+        </select>
+        <button id="btnExplore">探索する</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="muted">素材</div>
+        <div id="matPills"></div>
+      </div>
+    </section>
 
-<button onclick="explore()">探索する</button>
+    <section class="card">
+      <h2>錬金</h2>
+      <div class="muted">素材2つで合成します（同じ素材2つでもOK）。</div>
+      <div style="margin-top:10px;">
+        <select id="m1"></select>
+        <select id="m2"></select>
+        <button id="btnCraft">錬金する</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="muted">所持アイテム</div>
+        <ul id="items"></ul>
+      </div>
+    </section>
 
-<p id="result"></p>
+    <section class="card">
+      <h2>箱庭</h2>
+      <div class="muted">設置枠：3（置くと効果ログが出ます）</div>
+      <div style="margin-top:10px;">
+        <button id="btnPlace">選択中アイテムを設置</button>
+        <button id="btnReset" style="margin-left:6px;">データ初期化</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="muted">設置物</div>
+        <ul id="garden"></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:12px;">
+    <h2>世界ログ</h2>
+    <div id="log" class="log"></div>
+  </section>
 
 <script>
+/** ====== データ定義 ====== */
+const MATERIALS = ["薬草", "砂", "鉱石", "水", "光のかけら", "古い歯車"];
 
-let herbs = 0
+const PLACE_TABLE = {
+  forest: [
+    ["薬草", 45], ["砂", 10], ["鉱石", 10], ["水", 15], ["光のかけら", 15], ["古い歯車", 5]
+  ],
+  lake: [
+    ["水", 45], ["薬草", 15], ["砂", 15], ["光のかけら", 20], ["古い歯車", 5]
+  ],
+  ruins: [
+    ["古い歯車", 35], ["鉱石", 25], ["砂", 15], ["光のかけら", 15], ["水", 10]
+  ]
+};
 
-function explore(){
-    herbs++
-    document.getElementById("result").innerText =
-        "薬草を見つけた！ 現在：" + herbs
+// レシピ（順不同）："素材A|素材B" をキーにする
+const RECIPES = new Map([
+  [key("砂","光のかけら"), {name:"星ガラス", desc:"夜空が澄む。"}],
+  [key("砂","水"),       {name:"透きガラス", desc:"光がよく通る。"}],
+  [key("砂","薬草"),     {name:"緑の小瓶", desc:"草の香りが広がる。"}],
+  [key("鉱石","火(仮)"), {name:"※未実装", desc:""}], // いつか拡張用
+  [key("古い歯車","鉱石"), {name:"ゴーレム芯", desc:"作業を手伝う気配。"}],
+  [key("古い歯車","光のかけら"), {name:"魔力灯", desc:"夜でも作業できる。"}],
+  [key("薬草","水"), {name:"回復薬", desc:"気力が少し戻る。"}],
+  [key("鉱石","水"), {name:"冷えたインゴット", desc:"金属が整う。"}],
+  [key("光のかけら","水"), {name:"虹のしずく", desc:"色が生まれる。"}],
+]);
+
+// レシピに無い場合のフォールバック
+function fallbackResult(a,b){
+  const pool = [
+    {name:"にごりガラス", desc:"少し曇った透明。"},
+    {name:"失敗作の塊", desc:"形にならなかった…。"},
+    {name:"小さな護符", desc:"気休めだけど大事。"},
+  ];
+  return pool[randInt(0, pool.length-1)];
 }
 
-</script>
+// 設置物の効果ログ（雰囲気用）
+const PLACE_EFFECT = {
+  "星ガラス": "箱庭の夜空に、うっすら流星が増えた。",
+  "透きガラス": "光がやわらかく反射して、景色が明るくなった。",
+  "緑の小瓶": "草の匂いが満ちて、森の素材が出やすくなった気がする。",
+  "ゴーレム芯": "どこからか小さな作業音がする。採取が少し楽になった気がする。",
+  "魔力灯": "夜でも手元が見える。遺跡の探索がしやすくなった気がする。",
+  "回復薬": "胸のあたりが少し軽くなった。",
+  "冷えたインゴット": "道具が整い、次の錬金が安定しそう。",
+  "虹のしずく": "水面に色が落ち、湖がきらめいた。",
+};
 
+/** ====== セーブデータ ====== */
+const STORAGE_KEY = "hakoniwa_alchemy_save_v1";
+
+const state = load() ?? {
+  mats: Object.fromEntries(MATERIALS.map(m=>[m,0])),
+  items: [],        // {name, desc}
+  selectedItem: null,
+  garden: [],       // items name
+  log: ["はじまり。小さな釜と、静かな箱庭。"]
+};
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){
+    return null;
+  }
+}
+
+/** ====== ユーティリティ ====== */
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function key(a,b){
+  const x = [a,b].sort((p,q)=>p.localeCompare(q,"ja"));
+  return x[0]+"|"+x[1];
+}
+function weightedPick(table){
+  const total = table.reduce((s,[,w])=>s+w,0);
+  let r = Math.random()*total;
+  for(const [name,w] of table){
+    r -= w;
+    if(r <= 0) return name;
+  }
+  return table[table.length-1][0];
+}
+function addLog(line){
+  const stamp = new Date().toLocaleString("ja-JP");
+  state.log.unshift(`［${stamp}］${line}`);
+  // ログが増えすぎないように
+  if(state.log.length > 60) state.log.length = 60;
+}
+
+/** ====== UI描画 ====== */
+const el = (id)=>document.getElementById(id);
+
+function render(){
+  // 素材ピル
+  el("matPills").innerHTML = MATERIALS.map(m=>{
+    const n = state.mats[m] ?? 0;
+    return `<span class="pill">${m}：${n}</span>`;
+  }).join("");
+
+  // 錬金素材セレクト
+  const opts = MATERIALS.map(m=>`<option value="${m}">${m}</option>`).join("");
+  el("m1").innerHTML = opts;
+  el("m2").innerHTML = opts;
+
+  // 所持アイテム
+  el("items").innerHTML = state.items.length
+    ? state.items.map((it,idx)=>{
+        const sel = (state.selectedItem === idx) ? " (選択中)" : "";
+        return `<li>
+          <button onclick="selectItem(${idx})">選ぶ</button>
+          <b>${it.name}</b>${sel}
+          <span class="muted"> — ${it.desc}</span>
+        </li>`;
+      }).join("")
+    : `<li class="muted">まだ何もない</li>`;
+
+  // 箱庭設置物
+  el("garden").innerHTML = state.garden.length
+    ? state.garden.map((name,idx)=>`<li>${name} <button onclick="removePlaced(${idx})">撤去</button></li>`).join("")
+    : `<li class="muted">まだ何も置いてない</li>`;
+
+  // ボタン状態
+  el("btnPlace").disabled = (state.selectedItem === null) || (state.garden.length >= 3);
+
+  // ログ
+  el("log").textContent = state.log.join("\n");
+
+  save();
+}
+
+window.selectItem = function(idx){
+  state.selectedItem = idx;
+  render();
+};
+
+window.removePlaced = function(idx){
+  const name = state.garden.splice(idx,1)[0];
+  addLog(`「${name}」を箱庭から撤去した。`);
+  render();
+};
+
+/** ====== ゲーム処理 ====== */
+el("btnExplore").addEventListener("click", ()=>{
+  const place = el("place").value;
+  const mat = weightedPick(PLACE_TABLE[place]);
+  state.mats[mat] = (state.mats[mat] ?? 0) + 1;
+  const placeName = place==="forest" ? "森" : place==="lake" ? "湖" : "遺跡";
+  addLog(`${placeName}を探索し、「${mat}」を手に入れた。`);
+  render();
+});
+
+el("btnCraft").addEventListener("click", ()=>{
+  const a = el("m1").value;
+  const b = el("m2").value;
+
+  // 所持チェック
+  if((state.mats[a] ?? 0) <= 0 || (state.mats[b] ?? 0) <= 0){
+    addLog("素材が足りない。釜は静かに冷えている。");
+    render();
+    return;
+  }
+
+  // 消費（同素材2個の場合もOK）
+  state.mats[a]--;
+  state.mats[b]--;
+
+  const rec = RECIPES.get(key(a,b)) ?? fallbackResult(a,b);
+  state.items.unshift({name: rec.name, desc: rec.desc});
+  state.selectedItem = 0;
+
+  addLog(`錬金：${a}＋${b} → 「${rec.name}」`);
+  render();
+});
+
+el("btnPlace").addEventListener("click", ()=>{
+  if(state.selectedItem === null) return;
+  if(state.garden.length >= 3) return;
+
+  const it = state.items.splice(state.selectedItem,1)[0];
+  state.selectedItem = null;
+
+  state.garden.push(it.name);
+  const eff = PLACE_EFFECT[it.name] ?? `箱庭に「${it.name}」が馴染んだ。`;
+  addLog(`設置：${eff}`);
+  render();
+});
+
+el("btnReset").addEventListener("click", ()=>{
+  if(!confirm("データを初期化します。よろしいですか？")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+
+/** 初回描画 */
+render();
+</script>
 </body>
 </html>
