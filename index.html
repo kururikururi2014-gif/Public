@@ -1,1 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>箱庭錬金</title>
+</head>
 
+<body>
+
+<h1>箱庭錬金ゲーム</h1>
+
+<button onclick="explore()">探索する</button>
+
+<p id="result"></p>
+
+<script>
+
+let herbs = 0
+
+function explore(){
+    herbs++
+    document.getElementById("result").innerText =
+        "薬草を見つけた！ 現在：" + herbs
+}
+
+</script>
+
+</body>
+</html>
