@@ -3,26 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>天雨庇護教団ゲーム</title>
+  <title>天雨庇護教団：出世シミュ（100日）</title>
   <style>
-    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; margin:16px; max-width:980px;}
+    body{
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      line-height:1.6; margin:16px; max-width:980px;
+    }
     h1{margin:0 0 8px;}
     .muted{color:#666; font-size:14px;}
-    .row{display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;}
-    .card{border:1px solid #ddd; border-radius:12px; padding:12px; min-width:280px; flex:1;}
-    button, select, input{padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#fff;}
-    button{cursor:pointer;}
-    button:disabled{opacity:.5; cursor:not-allowed;}
-    .pill{display:inline-block; padding:2px 8px; border:1px solid #ddd; border-radius:999px; margin:2px 6px 2px 0; font-size:13px;}
-    .log{white-space:pre-wrap; background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px; max-height:260px; overflow:auto;}
-    ul{margin:8px 0 0 18px;}
     .big{font-size:18px;}
     .quote{background:#fbfbff; border:1px solid #eef; border-radius:12px; padding:10px;}
+    .pill{
+      display:inline-block; padding:2px 8px; border:1px solid #ddd;
+      border-radius:999px; margin:2px 6px 2px 0; font-size:13px;
+    }
+    /* ここが崩れ対策：グリッド＋min-width:0 */
+    .row{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+    .card{
+      border:1px solid #ddd; border-radius:12px; padding:12px;
+      min-width:0;
+    }
+    button, select, input{
+      padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#fff;
+      max-width:100%;
+    }
+    button{cursor:pointer;}
+    button:disabled{opacity:.5; cursor:not-allowed;}
+    .log{
+      white-space:pre-wrap; background:#fafafa; border:1px solid #eee;
+      border-radius:12px; padding:10px; max-height:280px; overflow:auto;
+    }
+    ul{margin:8px 0 0 18px;}
+    .hr{height:1px;background:#eee;margin:10px 0;}
   </style>
 </head>
 <body>
-  <h1>天雨庇護教団ゲーム</h1>
-  <div class="muted">働いて稼ぐ → 寄付して評価UP → 地位が上がる → 新人類様が喜ばれる</div>
+  <h1>天雨庇護教団：出世シミュ（100日）</h1>
+  <div class="muted">働く → 稼ぐ → 寄付で評価UP → 地位が上がる。最上位＆「天雨に会う」条件達成を目指す。</div>
 
   <div class="quote" style="margin-top:10px;">
     <div class="muted">✦【教団の言葉】</div>
@@ -34,44 +56,58 @@
     <section class="card">
       <h2>あなた</h2>
       <div id="status"></div>
-      <div style="margin-top:10px;">
-        <div class="muted">所持</div>
-        <div id="pills"></div>
-      </div>
-      <div style="margin-top:10px;">
-        <button id="btnReset">データ初期化</button>
-      </div>
+
+      <div class="hr"></div>
+
+      <div class="muted">所持</div>
+      <div id="pills"></div>
+
+      <div class="hr"></div>
+
+      <button id="btnReset">データ初期化</button>
     </section>
 
     <section class="card">
       <h2>仕事</h2>
-      <div class="muted">非能力者として、働いて教団を支える。</div>
+      <div class="muted">非能力者として、働いて教団を支える（1日消費）。</div>
+
       <div style="margin-top:10px;">
         <select id="job"></select>
         <button id="btnWork">働く</button>
       </div>
+
       <div style="margin-top:10px;">
-        <div class="muted">仕事のメモ</div>
+        <div class="muted">メモ</div>
         <ul class="muted">
-          <li>仕事は疲れる（疲労が上がる）</li>
-          <li>地位が上がると高収入の仕事が解放される</li>
+          <li>疲労が高いと働けない</li>
+          <li>地位が上がると高収入の仕事が解放</li>
         </ul>
       </div>
     </section>
 
     <section class="card">
-      <h2>寄付</h2>
-      <div class="muted">寄付すると「教団評価」と「信仰」が上がる。</div>
+      <h2>寄付・祈り</h2>
+      <div class="muted">寄付：1000円ごとに信仰+1 / 教団評価+1（端数切り捨て）。</div>
+
       <div style="margin-top:10px;">
         <input id="donation" type="number" min="0" step="100" style="width:160px;" /> 円
         <button id="btnDonate">寄付する</button>
       </div>
-      <div class="muted" style="margin-top:10px;">
-        目安：1000円＝信仰+1、教団評価+1（端数切り捨て）
-      </div>
+
       <div style="margin-top:10px;">
         <button id="btnPray">祈る</button>
-        <span class="muted">（無料：信仰+1、疲労+1）</span>
+        <span class="muted">（無料：信仰+1、疲労+1、1日消費）</span>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button id="btnRest">休息する（500円）</button>
+        <span class="muted">（疲労-2、1日消費）</span>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="muted">
+        目標：100日以内に最上位へ。条件を満たすと「天雨に会える」可能性が発生。
       </div>
     </section>
   </div>
@@ -83,9 +119,8 @@
 
 <script>
 /** ====== 設定 ====== */
-const STORAGE_KEY = "tenu_church_save_v1";
+const STORAGE_KEY = "tenu_church_save_v2";
 
-// 地位（ランク）
 const RANKS = [
   { name:"庇護民", needRep: 0,  perk:"教団に住める" },
   { name:"信徒",   needRep: 10, perk:"礼拝と奉仕に参加できる" },
@@ -94,18 +129,16 @@ const RANKS = [
   { name:"幹部補", needRep: 70, perk:"中枢の会議に出入りできる" },
 ];
 
-// 仕事（地位で解放）
 const JOBS = [
-  { id:"convenience", name:"コンビニ夜勤",      minRank:0, pay:[5000, 9000], fatigue:2 },
-  { id:"delivery",    name:"配送補助",          minRank:0, pay:[6000, 11000], fatigue:3 },
-  { id:"data",        name:"データ入力",        minRank:1, pay:[7000, 12000], fatigue:2 },
-  { id:"security",    name:"警備（施設）",      minRank:1, pay:[8000, 14000], fatigue:3 },
-  { id:"support",     name:"信徒支援スタッフ",  minRank:2, pay:[9000, 16000], fatigue:3 },
-  { id:"admin",       name:"支部事務（責任者）",minRank:3, pay:[11000, 19000], fatigue:3 },
-  { id:"liaison",     name:"上位者接遇（補助）",minRank:4, pay:[13000, 22000], fatigue:4 },
+  { id:"convenience", name:"コンビニ夜勤",       minRank:0, pay:[5000,  9000], fatigue:2 },
+  { id:"delivery",    name:"配送補助",           minRank:0, pay:[6000, 11000], fatigue:3 },
+  { id:"data",        name:"データ入力",         minRank:1, pay:[7000, 12000], fatigue:2 },
+  { id:"security",    name:"警備（施設）",       minRank:1, pay:[8000, 14000], fatigue:3 },
+  { id:"support",     name:"信徒支援スタッフ",   minRank:2, pay:[9000, 16000], fatigue:3 },
+  { id:"admin",       name:"支部事務（責任者）", minRank:3, pay:[11000,19000], fatigue:3 },
+  { id:"liaison",     name:"上位者接遇（補助）", minRank:4, pay:[13000,22000], fatigue:4 },
 ];
 
-// 小イベント（雰囲気）
 const EVENTS = [
   { w: 30, text: "礼拝ホールに雨音が響いた。誰かが静かに祈っている。" },
   { w: 20, text: "「天雨様は人々を守る存在である」――冊子の一節が頭をよぎる。" },
@@ -115,14 +148,18 @@ const EVENTS = [
   { w: 5,  text: "誰かが言った。『庇護は枷ではなく、安寧の囲いだ』。" },
 ];
 
+const MAX_DAYS = 100;
+
 /** ====== セーブデータ ====== */
 const state = load() ?? {
+  day: 1,
   yen: 2000,
   faith: 0,
   rep: 0,
   fatigue: 0,
   totalDonated: 0,
   rankIndex: 0,
+  metTenu: false,
   log: [
     "あなたは天雨庇護教団の門を叩いた。",
     "混乱の時代。ここには「守られる場所」があるという。"
@@ -148,7 +185,7 @@ const el = (id)=>document.getElementById(id);
 function addLog(line){
   const stamp = new Date().toLocaleString("ja-JP");
   state.log.unshift(`［${stamp}］${line}`);
-  if(state.log.length > 80) state.log.length = 80;
+  if(state.log.length > 90) state.log.length = 90;
 }
 
 function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
@@ -162,12 +199,9 @@ function weightedPick(list){
   return list[list.length-1];
 }
 
-function currentRank(){
-  return RANKS[state.rankIndex];
-}
+function currentRank(){ return RANKS[state.rankIndex]; }
 
 function refreshRank(){
-  // repに応じて自動昇格（連続昇格もあり）
   while(state.rankIndex + 1 < RANKS.length && state.rep >= RANKS[state.rankIndex + 1].needRep){
     state.rankIndex++;
     const rk = currentRank();
@@ -179,15 +213,60 @@ function availableJobs(){
   return JOBS.filter(j => j.minRank <= state.rankIndex);
 }
 
+function ended(){
+  return state.day > MAX_DAYS;
+}
+
+function resultText(){
+  const rk = currentRank().name;
+  const met = state.metTenu ? "天雨に会えた" : "天雨に会えなかった";
+  return `【結果】地位：${rk} / 信仰：${state.faith} / 教団評価：${state.rep} / ${met}`;
+}
+
+function endIfNeeded(){
+  if(state.day === MAX_DAYS + 1){
+    addLog("—— 期限が来た。あなたの100日が終わる。");
+    addLog(resultText());
+  }
+}
+
+function advanceDay(extraLog){
+  if(ended()) return;
+  if(extraLog) addLog(extraLog);
+  state.day++;
+  endIfNeeded();
+}
+
+function tryMeetTenu(){
+  if(state.metTenu) return;
+  // 条件：幹部補以上＆信仰30以上＆期限内
+  if(ended()) return;
+  const okRank = (state.rankIndex >= 4);
+  if(!okRank) return;
+  if(state.faith < 30) return;
+
+  // 祈りのたびに10%（調整可）
+  if(Math.random() < 0.10){
+    state.metTenu = true;
+    addLog("［接遇］雨音の向こうに、『天雨』の気配があった。あなたは……会ってしまった。");
+  }
+}
+
+/** ====== UI ====== */
 function render(){
   refreshRank();
 
   const rk = currentRank();
+  const dayNow = Math.min(state.day, MAX_DAYS);
+  const dayLeft = Math.max(0, MAX_DAYS - dayNow);
+
   el("status").innerHTML = `
+    <div class="pill">日数：<b>${dayNow}</b> / ${MAX_DAYS}（残り<b>${dayLeft}</b>日）</div>
     <div class="pill">地位：<b>${rk.name}</b></div>
     <div class="pill">教団評価：<b>${state.rep}</b></div>
     <div class="pill">信仰：<b>${state.faith}</b></div>
     <div class="pill">疲労：<b>${state.fatigue}</b></div>
+    <div class="pill">天雨：<b>${state.metTenu ? "会えた" : "未接触"}</b></div>
     <div class="muted" style="margin-top:8px;">特典：${rk.perk}</div>
   `;
 
@@ -196,20 +275,22 @@ function render(){
     <span class="pill">累計寄付：<b>${state.totalDonated.toLocaleString("ja-JP")}</b>円</span>
   `;
 
-  // 仕事セレクト
+  // 仕事セレクト（長文にしない）
   const jobs = availableJobs();
   el("job").innerHTML = jobs.map(j=>{
     const payText = `${j.pay[0].toLocaleString("ja-JP")}〜${j.pay[1].toLocaleString("ja-JP")}円`;
-    return `<option value="${j.id}">${j.name}（報酬 ${payText} / 疲労+${j.fatigue}）</option>`;
+    return `<option value="${j.id}">${j.name}（${payText} / 疲労+${j.fatigue}）</option>`;
   }).join("");
 
-  // 寄付入力の初期値（便利）
+  // 寄付入力の初期値
   if(el("donation").value === "") el("donation").value = 1000;
 
   // ボタン制御
-  el("btnDonate").disabled = state.yen <= 0;
-  el("btnWork").disabled = state.fatigue >= 12; // 疲労が高いと働けない
-  el("btnPray").disabled = state.fatigue >= 14;
+  const isEnd = ended();
+  el("btnWork").disabled   = isEnd || state.fatigue >= 12;
+  el("btnPray").disabled   = isEnd || state.fatigue >= 14;
+  el("btnDonate").disabled = isEnd || state.yen <= 0;
+  el("btnRest").disabled   = isEnd || state.yen < 500;
 
   // ログ
   el("log").textContent = state.log.join("\n");
@@ -219,6 +300,8 @@ function render(){
 
 /** ====== アクション ====== */
 el("btnWork").addEventListener("click", ()=>{
+  if(ended()) return;
+
   const jobId = el("job").value;
   const job = JOBS.find(j=>j.id === jobId);
 
@@ -228,20 +311,20 @@ el("btnWork").addEventListener("click", ()=>{
 
   addLog(`あなたは「${job.name}」をこなした。${pay.toLocaleString("ja-JP")}円を得た。`);
 
-  // たまにイベント
   if(Math.random() < 0.45){
     addLog(weightedPick(EVENTS).text);
   }
-
-  // 疲労が高いと一言
   if(state.fatigue >= 10){
     addLog("体が重い。だが、傘を支える手は止められない。");
   }
 
+  advanceDay("今日が終わった。傘を支える手の感覚だけが残る。");
   render();
 });
 
 el("btnDonate").addEventListener("click", ()=>{
+  if(ended()) return;
+
   const amt = Math.max(0, Number(el("donation").value || 0));
   if(amt <= 0){
     addLog("寄付額が0円だった。気持ちだけでも、ということにした。");
@@ -262,13 +345,11 @@ el("btnDonate").addEventListener("click", ()=>{
     state.faith += gain;
     state.rep += gain;
   }else{
-    // 少額でも気持ちは通る
-    state.faith += 1;
+    state.faith += 1; // 少額でも気持ちは通す
   }
 
   addLog(`あなたは${amt.toLocaleString("ja-JP")}円を寄付した。教団はあなたを祝福した。`);
 
-  // 小さな演出
   if(Math.random() < 0.25){
     addLog("礼拝ホールの天井で、雨音が一度だけ強くなった気がした。");
   }
@@ -277,12 +358,38 @@ el("btnDonate").addEventListener("click", ()=>{
 });
 
 el("btnPray").addEventListener("click", ()=>{
+  if(ended()) return;
+
   state.faith += 1;
   state.fatigue += 1;
+
   addLog("あなたは祈った。『天雨様は、人々を守る存在である』");
+
+  // 条件を満たすと「天雨に会える」抽選
+  tryMeetTenu();
+
   if(Math.random() < 0.35){
     addLog(weightedPick(EVENTS).text);
   }
+
+  advanceDay("祈りのあと、あなたは静かに夜を迎えた。");
+  render();
+});
+
+el("btnRest").addEventListener("click", ()=>{
+  if(ended()) return;
+
+  const cost = 500;
+  if(state.yen < cost){
+    addLog("休息したいが、500円が足りない。");
+    render();
+    return;
+  }
+  state.yen -= cost;
+  state.fatigue = Math.max(0, state.fatigue - 2);
+
+  addLog("あなたは休息を買った。身体が少し軽くなる。");
+  advanceDay("灯りが落ち、雨音だけが残った。");
   render();
 });
 
@@ -291,15 +398,6 @@ el("btnReset").addEventListener("click", ()=>{
   localStorage.removeItem(STORAGE_KEY);
   location.reload();
 });
-
-// 疲労の自然回復（ページを開いている間、1分ごとに-1）
-setInterval(()=>{
-  if(state.fatigue > 0){
-    state.fatigue -= 1;
-    addLog("休憩。呼吸が整い、疲労が少し引いた。");
-    render();
-  }
-}, 60_000);
 
 /** 初回描画 */
 render();
