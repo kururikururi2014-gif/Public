@@ -3,67 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>箱庭錬金（ミニ）</title>
+  <title>天雨庇護教団：出世シミュ（ミニ）</title>
   <style>
-    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; margin:16px; max-width:900px;}
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; margin:16px; max-width:980px;}
     h1{margin:0 0 8px;}
-    .row{display:flex; gap:12px; flex-wrap:wrap;}
-    .card{border:1px solid #ddd; border-radius:12px; padding:12px; min-width:260px; flex:1;}
-    button, select{padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#fff;}
+    .muted{color:#666; font-size:14px;}
+    .row{display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;}
+    .card{border:1px solid #ddd; border-radius:12px; padding:12px; min-width:280px; flex:1;}
+    button, select, input{padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#fff;}
     button{cursor:pointer;}
     button:disabled{opacity:.5; cursor:not-allowed;}
-    .muted{color:#666; font-size:14px;}
-    ul{margin:8px 0 0 18px;}
-    .log{white-space:pre-wrap; background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px; max-height:220px; overflow:auto;}
     .pill{display:inline-block; padding:2px 8px; border:1px solid #ddd; border-radius:999px; margin:2px 6px 2px 0; font-size:13px;}
+    .log{white-space:pre-wrap; background:#fafafa; border:1px solid #eee; border-radius:12px; padding:10px; max-height:260px; overflow:auto;}
+    ul{margin:8px 0 0 18px;}
+    .big{font-size:18px;}
+    .quote{background:#fbfbff; border:1px solid #eef; border-radius:12px; padding:10px;}
   </style>
 </head>
 <body>
-  <h1>箱庭錬金（ミニ）</h1>
-  <div class="muted">探索 → 素材GET → 錬金 → 箱庭に設置。自動保存（このブラウザ内）。</div>
+  <h1>天雨庇護教団：出世シミュ（ミニ）</h1>
+  <div class="muted">働いて稼ぐ → 寄付して評価UP → 地位が上がる。自動保存（このブラウザ内）。</div>
 
-  <div class="row" style="margin-top:12px;">
+  <div class="quote" style="margin-top:10px;">
+    <div class="muted">✦【教団の言葉】</div>
+    <div class="big">天雨様は、人々を守る存在である。</div>
+    <div class="muted">強き者は弱きを庇護し、弱き者はその傘を支える。</div>
+  </div>
+
+  <div class="row">
     <section class="card">
-      <h2>探索</h2>
-      <div class="muted">場所を選んで素材を拾います。</div>
+      <h2>あなた</h2>
+      <div id="status"></div>
       <div style="margin-top:10px;">
-        <select id="place">
-          <option value="forest">森</option>
-          <option value="lake">湖</option>
-          <option value="ruins">遺跡</option>
-        </select>
-        <button id="btnExplore">探索する</button>
+        <div class="muted">所持</div>
+        <div id="pills"></div>
       </div>
       <div style="margin-top:10px;">
-        <div class="muted">素材</div>
-        <div id="matPills"></div>
+        <button id="btnReset">データ初期化</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>錬金</h2>
-      <div class="muted">素材2つで合成します（同じ素材2つでもOK）。</div>
+      <h2>仕事</h2>
+      <div class="muted">非能力者として、働いて教団を支える。</div>
       <div style="margin-top:10px;">
-        <select id="m1"></select>
-        <select id="m2"></select>
-        <button id="btnCraft">錬金する</button>
+        <select id="job"></select>
+        <button id="btnWork">働く</button>
       </div>
       <div style="margin-top:10px;">
-        <div class="muted">所持アイテム</div>
-        <ul id="items"></ul>
+        <div class="muted">仕事のメモ</div>
+        <ul class="muted">
+          <li>仕事は疲れる（疲労が上がる）</li>
+          <li>地位が上がると高収入の仕事が解放される</li>
+        </ul>
       </div>
     </section>
 
     <section class="card">
-      <h2>箱庭</h2>
-      <div class="muted">設置枠：3（置くと効果ログが出ます）</div>
+      <h2>寄付</h2>
+      <div class="muted">寄付すると「教団評価」と「信仰」が上がる。</div>
       <div style="margin-top:10px;">
-        <button id="btnPlace">選択中アイテムを設置</button>
-        <button id="btnReset" style="margin-left:6px;">データ初期化</button>
+        <input id="donation" type="number" min="0" step="100" style="width:160px;" /> 円
+        <button id="btnDonate">寄付する</button>
+      </div>
+      <div class="muted" style="margin-top:10px;">
+        目安：1000円＝信仰+1、教団評価+1（端数切り捨て）
       </div>
       <div style="margin-top:10px;">
-        <div class="muted">設置物</div>
-        <ul id="garden"></ul>
+        <button id="btnPray">祈る</button>
+        <span class="muted">（無料：信仰+1、疲労+1）</span>
       </div>
     </section>
   </div>
@@ -74,71 +82,56 @@
   </section>
 
 <script>
-/** ====== データ定義 ====== */
-const MATERIALS = ["薬草", "砂", "鉱石", "水", "光のかけら", "古い歯車"];
+/** ====== 設定 ====== */
+const STORAGE_KEY = "tenu_church_save_v1";
 
-const PLACE_TABLE = {
-  forest: [
-    ["薬草", 45], ["砂", 10], ["鉱石", 10], ["水", 15], ["光のかけら", 15], ["古い歯車", 5]
-  ],
-  lake: [
-    ["水", 45], ["薬草", 15], ["砂", 15], ["光のかけら", 20], ["古い歯車", 5]
-  ],
-  ruins: [
-    ["古い歯車", 35], ["鉱石", 25], ["砂", 15], ["光のかけら", 15], ["水", 10]
-  ]
-};
+// 地位（ランク）
+const RANKS = [
+  { name:"庇護民", needRep: 0,  perk:"教団に住める" },
+  { name:"信徒",   needRep: 10, perk:"礼拝と奉仕に参加できる" },
+  { name:"司祭補", needRep: 25, perk:"接遇会の準備を任される" },
+  { name:"司祭",   needRep: 45, perk:"支部の運営に関われる" },
+  { name:"幹部補", needRep: 70, perk:"中枢の会議に出入りできる" },
+];
 
-// レシピ（順不同）："素材A|素材B" をキーにする
-const RECIPES = new Map([
-  [key("砂","光のかけら"), {name:"星ガラス", desc:"夜空が澄む。"}],
-  [key("砂","水"),       {name:"透きガラス", desc:"光がよく通る。"}],
-  [key("砂","薬草"),     {name:"緑の小瓶", desc:"草の香りが広がる。"}],
-  [key("鉱石","火(仮)"), {name:"※未実装", desc:""}], // いつか拡張用
-  [key("古い歯車","鉱石"), {name:"ゴーレム芯", desc:"作業を手伝う気配。"}],
-  [key("古い歯車","光のかけら"), {name:"魔力灯", desc:"夜でも作業できる。"}],
-  [key("薬草","水"), {name:"回復薬", desc:"気力が少し戻る。"}],
-  [key("鉱石","水"), {name:"冷えたインゴット", desc:"金属が整う。"}],
-  [key("光のかけら","水"), {name:"虹のしずく", desc:"色が生まれる。"}],
-]);
+// 仕事（地位で解放）
+const JOBS = [
+  { id:"convenience", name:"コンビニ夜勤",      minRank:0, pay:[5000, 9000], fatigue:2 },
+  { id:"delivery",    name:"配送補助",          minRank:0, pay:[6000, 11000], fatigue:3 },
+  { id:"data",        name:"データ入力",        minRank:1, pay:[7000, 12000], fatigue:2 },
+  { id:"security",    name:"警備（施設）",      minRank:1, pay:[8000, 14000], fatigue:3 },
+  { id:"support",     name:"信徒支援スタッフ",  minRank:2, pay:[9000, 16000], fatigue:3 },
+  { id:"admin",       name:"支部事務（責任者）",minRank:3, pay:[11000, 19000], fatigue:3 },
+  { id:"liaison",     name:"上位者接遇（補助）",minRank:4, pay:[13000, 22000], fatigue:4 },
+];
 
-// レシピに無い場合のフォールバック
-function fallbackResult(a,b){
-  const pool = [
-    {name:"にごりガラス", desc:"少し曇った透明。"},
-    {name:"失敗作の塊", desc:"形にならなかった…。"},
-    {name:"小さな護符", desc:"気休めだけど大事。"},
-  ];
-  return pool[randInt(0, pool.length-1)];
-}
-
-// 設置物の効果ログ（雰囲気用）
-const PLACE_EFFECT = {
-  "星ガラス": "箱庭の夜空に、うっすら流星が増えた。",
-  "透きガラス": "光がやわらかく反射して、景色が明るくなった。",
-  "緑の小瓶": "草の匂いが満ちて、森の素材が出やすくなった気がする。",
-  "ゴーレム芯": "どこからか小さな作業音がする。採取が少し楽になった気がする。",
-  "魔力灯": "夜でも手元が見える。遺跡の探索がしやすくなった気がする。",
-  "回復薬": "胸のあたりが少し軽くなった。",
-  "冷えたインゴット": "道具が整い、次の錬金が安定しそう。",
-  "虹のしずく": "水面に色が落ち、湖がきらめいた。",
-};
+// 小イベント（雰囲気）
+const EVENTS = [
+  { w: 30, text: "礼拝ホールに雨音が響いた。誰かが静かに祈っている。" },
+  { w: 20, text: "「天雨様は人々を守る存在である」――冊子の一節が頭をよぎる。" },
+  { w: 15, text: "支部の掲示板に、奉仕参加者の名が増えていく。" },
+  { w: 10, text: "上位者の噂を聞いた。『守られることは、選択による安寧』だという。" },
+  { w: 8,  text: "備蓄倉庫の整理を手伝った。傘は支えられている。" },
+  { w: 5,  text: "誰かが言った。『庇護は枷ではなく、安寧の囲いだ』。" },
+];
 
 /** ====== セーブデータ ====== */
-const STORAGE_KEY = "hakoniwa_alchemy_save_v1";
-
 const state = load() ?? {
-  mats: Object.fromEntries(MATERIALS.map(m=>[m,0])),
-  items: [],        // {name, desc}
-  selectedItem: null,
-  garden: [],       // items name
-  log: ["はじまり。小さな釜と、静かな箱庭。"]
+  yen: 2000,
+  faith: 0,
+  rep: 0,
+  fatigue: 0,
+  totalDonated: 0,
+  rankIndex: 0,
+  log: [
+    "あなたは天雨庇護教団の門を叩いた。",
+    "混乱の時代。ここには「守られる場所」があるという。"
+  ]
 };
 
 function save(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
-
 function load(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -149,62 +142,74 @@ function load(){
   }
 }
 
-/** ====== ユーティリティ ====== */
-function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
-function key(a,b){
-  const x = [a,b].sort((p,q)=>p.localeCompare(q,"ja"));
-  return x[0]+"|"+x[1];
-}
-function weightedPick(table){
-  const total = table.reduce((s,[,w])=>s+w,0);
-  let r = Math.random()*total;
-  for(const [name,w] of table){
-    r -= w;
-    if(r <= 0) return name;
-  }
-  return table[table.length-1][0];
-}
+/** ====== DOM ====== */
+const el = (id)=>document.getElementById(id);
+
 function addLog(line){
   const stamp = new Date().toLocaleString("ja-JP");
   state.log.unshift(`［${stamp}］${line}`);
-  // ログが増えすぎないように
-  if(state.log.length > 60) state.log.length = 60;
+  if(state.log.length > 80) state.log.length = 80;
 }
 
-/** ====== UI描画 ====== */
-const el = (id)=>document.getElementById(id);
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function weightedPick(list){
+  const total = list.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total;
+  for(const x of list){
+    r -= x.w;
+    if(r <= 0) return x;
+  }
+  return list[list.length-1];
+}
+
+function currentRank(){
+  return RANKS[state.rankIndex];
+}
+
+function refreshRank(){
+  // repに応じて自動昇格（連続昇格もあり）
+  while(state.rankIndex + 1 < RANKS.length && state.rep >= RANKS[state.rankIndex + 1].needRep){
+    state.rankIndex++;
+    const rk = currentRank();
+    addLog(`昇格：あなたは「${rk.name}」となった。— ${rk.perk}`);
+  }
+}
+
+function availableJobs(){
+  return JOBS.filter(j => j.minRank <= state.rankIndex);
+}
 
 function render(){
-  // 素材ピル
-  el("matPills").innerHTML = MATERIALS.map(m=>{
-    const n = state.mats[m] ?? 0;
-    return `<span class="pill">${m}：${n}</span>`;
+  refreshRank();
+
+  const rk = currentRank();
+  el("status").innerHTML = `
+    <div class="pill">地位：<b>${rk.name}</b></div>
+    <div class="pill">教団評価：<b>${state.rep}</b></div>
+    <div class="pill">信仰：<b>${state.faith}</b></div>
+    <div class="pill">疲労：<b>${state.fatigue}</b></div>
+    <div class="muted" style="margin-top:8px;">特典：${rk.perk}</div>
+  `;
+
+  el("pills").innerHTML = `
+    <span class="pill">所持金：<b>${state.yen.toLocaleString("ja-JP")}</b>円</span>
+    <span class="pill">累計寄付：<b>${state.totalDonated.toLocaleString("ja-JP")}</b>円</span>
+  `;
+
+  // 仕事セレクト
+  const jobs = availableJobs();
+  el("job").innerHTML = jobs.map(j=>{
+    const payText = `${j.pay[0].toLocaleString("ja-JP")}〜${j.pay[1].toLocaleString("ja-JP")}円`;
+    return `<option value="${j.id}">${j.name}（報酬 ${payText} / 疲労+${j.fatigue}）</option>`;
   }).join("");
 
-  // 錬金素材セレクト
-  const opts = MATERIALS.map(m=>`<option value="${m}">${m}</option>`).join("");
-  el("m1").innerHTML = opts;
-  el("m2").innerHTML = opts;
+  // 寄付入力の初期値（便利）
+  if(el("donation").value === "") el("donation").value = 1000;
 
-  // 所持アイテム
-  el("items").innerHTML = state.items.length
-    ? state.items.map((it,idx)=>{
-        const sel = (state.selectedItem === idx) ? " (選択中)" : "";
-        return `<li>
-          <button onclick="selectItem(${idx})">選ぶ</button>
-          <b>${it.name}</b>${sel}
-          <span class="muted"> — ${it.desc}</span>
-        </li>`;
-      }).join("")
-    : `<li class="muted">まだ何もない</li>`;
-
-  // 箱庭設置物
-  el("garden").innerHTML = state.garden.length
-    ? state.garden.map((name,idx)=>`<li>${name} <button onclick="removePlaced(${idx})">撤去</button></li>`).join("")
-    : `<li class="muted">まだ何も置いてない</li>`;
-
-  // ボタン状態
-  el("btnPlace").disabled = (state.selectedItem === null) || (state.garden.length >= 3);
+  // ボタン制御
+  el("btnDonate").disabled = state.yen <= 0;
+  el("btnWork").disabled = state.fatigue >= 12; // 疲労が高いと働けない
+  el("btnPray").disabled = state.fatigue >= 14;
 
   // ログ
   el("log").textContent = state.log.join("\n");
@@ -212,60 +217,72 @@ function render(){
   save();
 }
 
-window.selectItem = function(idx){
-  state.selectedItem = idx;
-  render();
-};
+/** ====== アクション ====== */
+el("btnWork").addEventListener("click", ()=>{
+  const jobId = el("job").value;
+  const job = JOBS.find(j=>j.id === jobId);
 
-window.removePlaced = function(idx){
-  const name = state.garden.splice(idx,1)[0];
-  addLog(`「${name}」を箱庭から撤去した。`);
-  render();
-};
+  const pay = randInt(job.pay[0], job.pay[1]);
+  state.yen += pay;
+  state.fatigue += job.fatigue;
 
-/** ====== ゲーム処理 ====== */
-el("btnExplore").addEventListener("click", ()=>{
-  const place = el("place").value;
-  const mat = weightedPick(PLACE_TABLE[place]);
-  state.mats[mat] = (state.mats[mat] ?? 0) + 1;
-  const placeName = place==="forest" ? "森" : place==="lake" ? "湖" : "遺跡";
-  addLog(`${placeName}を探索し、「${mat}」を手に入れた。`);
+  addLog(`あなたは「${job.name}」をこなした。${pay.toLocaleString("ja-JP")}円を得た。`);
+
+  // たまにイベント
+  if(Math.random() < 0.45){
+    addLog(weightedPick(EVENTS).text);
+  }
+
+  // 疲労が高いと一言
+  if(state.fatigue >= 10){
+    addLog("体が重い。だが、傘を支える手は止められない。");
+  }
+
   render();
 });
 
-el("btnCraft").addEventListener("click", ()=>{
-  const a = el("m1").value;
-  const b = el("m2").value;
-
-  // 所持チェック
-  if((state.mats[a] ?? 0) <= 0 || (state.mats[b] ?? 0) <= 0){
-    addLog("素材が足りない。釜は静かに冷えている。");
+el("btnDonate").addEventListener("click", ()=>{
+  const amt = Math.max(0, Number(el("donation").value || 0));
+  if(amt <= 0){
+    addLog("寄付額が0円だった。気持ちだけでも、ということにした。");
+    render();
+    return;
+  }
+  if(amt > state.yen){
+    addLog("所持金が足りない。寄付箱の前で、あなたは立ち尽くした。");
     render();
     return;
   }
 
-  // 消費（同素材2個の場合もOK）
-  state.mats[a]--;
-  state.mats[b]--;
+  state.yen -= amt;
+  state.totalDonated += amt;
 
-  const rec = RECIPES.get(key(a,b)) ?? fallbackResult(a,b);
-  state.items.unshift({name: rec.name, desc: rec.desc});
-  state.selectedItem = 0;
+  const gain = Math.floor(amt / 1000);
+  if(gain > 0){
+    state.faith += gain;
+    state.rep += gain;
+  }else{
+    // 少額でも気持ちは通る
+    state.faith += 1;
+  }
 
-  addLog(`錬金：${a}＋${b} → 「${rec.name}」`);
+  addLog(`あなたは${amt.toLocaleString("ja-JP")}円を寄付した。教団はあなたを祝福した。`);
+
+  // 小さな演出
+  if(Math.random() < 0.25){
+    addLog("礼拝ホールの天井で、雨音が一度だけ強くなった気がした。");
+  }
+
   render();
 });
 
-el("btnPlace").addEventListener("click", ()=>{
-  if(state.selectedItem === null) return;
-  if(state.garden.length >= 3) return;
-
-  const it = state.items.splice(state.selectedItem,1)[0];
-  state.selectedItem = null;
-
-  state.garden.push(it.name);
-  const eff = PLACE_EFFECT[it.name] ?? `箱庭に「${it.name}」が馴染んだ。`;
-  addLog(`設置：${eff}`);
+el("btnPray").addEventListener("click", ()=>{
+  state.faith += 1;
+  state.fatigue += 1;
+  addLog("あなたは祈った。『天雨様は、人々を守る存在である』");
+  if(Math.random() < 0.35){
+    addLog(weightedPick(EVENTS).text);
+  }
   render();
 });
 
@@ -274,6 +291,15 @@ el("btnReset").addEventListener("click", ()=>{
   localStorage.removeItem(STORAGE_KEY);
   location.reload();
 });
+
+// 疲労の自然回復（ページを開いている間、1分ごとに-1）
+setInterval(()=>{
+  if(state.fatigue > 0){
+    state.fatigue -= 1;
+    addLog("休憩。呼吸が整い、疲労が少し引いた。");
+    render();
+  }
+}, 60_000);
 
 /** 初回描画 */
 render();
